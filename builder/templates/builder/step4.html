@@ -1,0 +1,79 @@
+{% extends "builder/base.html" %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-1">Projects</h2>
+<p class="text-gray-500 text-sm mb-6">List your key projects. The full description goes in the CV; the short one appears in the Resume.</p>
+
+<form method="post">
+  {% csrf_token %}
+  <div id="proj-container">
+    {% if saved %}
+      {% for proj in saved %}
+      <div class="card proj-row">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-semibold text-sm">Project #{{ forloop.counter }}</span>
+          <button type="button" class="remove-btn" onclick="this.closest('.proj-row').remove()">✕ Remove</button>
+        </div>
+        <div class="field">
+          <label>Project Name *</label>
+          <input type="text" name="proj_name" value="{{ proj.name }}" required placeholder="e.g. IoT Waste Management Platform (SMWCS Kenya)">
+        </div>
+        <div class="field">
+          <label>Full Description (for CV)</label>
+          <textarea name="proj_description" rows="4" placeholder="Detailed paragraph including stack, challenges, outcomes...">{{ proj.description }}</textarea>
+        </div>
+        <div class="field">
+          <label>Short Description (for Resume, 1–2 sentences)</label>
+          <textarea name="proj_short" rows="2" placeholder="Brief summary with stack and outcome...">{{ proj.short_description }}</textarea>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card proj-row">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-semibold text-sm">Project #1</span>
+          <button type="button" class="remove-btn" onclick="this.closest('.proj-row').remove()">✕ Remove</button>
+        </div>
+        <div class="field">
+          <label>Project Name *</label>
+          <input type="text" name="proj_name" required placeholder="e.g. Water Billing System">
+        </div>
+        <div class="field">
+          <label>Full Description (for CV)</label>
+          <textarea name="proj_description" rows="4" placeholder="Stack, what you built, challenges solved, outcomes..."></textarea>
+        </div>
+        <div class="field">
+          <label>Short Description (for Resume)</label>
+          <textarea name="proj_short" rows="2" placeholder="Django-based billing system deployed on Render..."></textarea>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addProject()">+ Add Project</button>
+
+  <div class="flex justify-between mt-6">
+    <a href="/step3/" class="btn-secondary">← Back</a>
+    <button type="submit" class="btn-primary">Next: Education & Finish →</button>
+  </div>
+</form>
+
+<script>
+let projCount = {{ saved|length|default:1 }};
+function addProject() {
+  projCount++;
+  const container = document.getElementById('proj-container');
+  const div = document.createElement('div');
+  div.className = 'card proj-row';
+  div.innerHTML = `
+    <div class="flex justify-between items-center mb-3">
+      <span class="font-semibold text-sm">Project #${projCount}</span>
+      <button type="button" class="remove-btn" onclick="this.closest('.proj-row').remove()">✕ Remove</button>
+    </div>
+    <div class="field"><label>Project Name</label><input type="text" name="proj_name" placeholder="Project Name" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+    <div class="field"><label>Full Description (CV)</label><textarea name="proj_description" rows="4" placeholder="Detailed description..." style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></textarea></div>
+    <div class="field"><label>Short Description (Resume)</label><textarea name="proj_short" rows="2" placeholder="One-liner..." style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></textarea></div>`;
+  container.appendChild(div);
+}
+</script>
+{% endblock %}

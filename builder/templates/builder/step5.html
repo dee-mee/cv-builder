@@ -1,0 +1,150 @@
+{% extends "builder/base.html" %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-1">Education, Certifications & Generate</h2>
+<p class="text-gray-500 text-sm mb-6">Final step — add your education, certifications, and choose what to generate.</p>
+
+<form method="post">
+  {% csrf_token %}
+
+  <!-- Education -->
+  <h3 class="font-bold text-lg mb-3">Education</h3>
+  <div id="edu-container">
+    {% if saved_edu %}
+      {% for edu in saved_edu %}
+      <div class="card edu-row">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-semibold text-sm">Qualification #{{ forloop.counter }}</span>
+          <button type="button" class="remove-btn" onclick="this.closest('.edu-row').remove()">✕ Remove</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="field col-span-2">
+            <label>Degree / Qualification *</label>
+            <input type="text" name="degree" value="{{ edu.degree }}" required placeholder="e.g. BSc Information and Communication Technology">
+          </div>
+          <div class="field">
+            <label>Institution *</label>
+            <input type="text" name="institution" value="{{ edu.institution }}" required placeholder="University / College name">
+          </div>
+          <div class="field">
+            <label>Graduation Year</label>
+            <input type="text" name="grad_year" value="{{ edu.year }}" placeholder="e.g. 2025">
+          </div>
+          <div class="field">
+            <label>Classification / Grade</label>
+            <input type="text" name="classification" value="{{ edu.classification }}" placeholder="e.g. Second Upper Class Honours">
+          </div>
+          <div class="field">
+            <label>Relevant Coursework (optional)</label>
+            <input type="text" name="coursework" value="{{ edu.coursework }}" placeholder="Networking, Software Engineering, Cybersecurity...">
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card edu-row">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-semibold text-sm">Qualification #1</span>
+          <button type="button" class="remove-btn" onclick="this.closest('.edu-row').remove()">✕ Remove</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="field col-span-2">
+            <label>Degree *</label>
+            <input type="text" name="degree" required placeholder="BSc Information and Communication Technology">
+          </div>
+          <div class="field">
+            <label>Institution *</label>
+            <input type="text" name="institution" required placeholder="Jaramogi Oginga Odinga University of Science and Technology">
+          </div>
+          <div class="field">
+            <label>Year</label>
+            <input type="text" name="grad_year" placeholder="2025">
+          </div>
+          <div class="field">
+            <label>Classification</label>
+            <input type="text" name="classification" placeholder="Second Upper Class Honours">
+          </div>
+          <div class="field">
+            <label>Relevant Coursework</label>
+            <input type="text" name="coursework" placeholder="Networking, Systems Administration, Database Management...">
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+  <button type="button" class="add-btn mb-6" onclick="addEdu()">+ Add Qualification</button>
+
+  <!-- Certifications -->
+  <div class="card mt-4">
+    <h3 class="font-bold text-base mb-3">Certifications & Continuous Development</h3>
+    <div class="field">
+      <label>One certification per line</label>
+      <textarea name="certifications" rows="6" placeholder="Docker and containerization – hands-on production implementation&#10;Cloudflare CDN and WAF administration&#10;Linux VPS server administration&#10;Artificial Intelligence course (in progress, 2025)&#10;Pursuing: AWS Cloud Practitioner">{{ saved_certs }}</textarea>
+    </div>
+  </div>
+
+  <!-- Additional Info -->
+  <div class="card mt-4">
+    <h3 class="font-bold text-base mb-3">Additional Information</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="field">
+        <label>Languages</label>
+        <input type="text" name="languages" value="{{ saved_extras.languages }}" placeholder="English (Professional), Swahili (Native)">
+      </div>
+      <div class="field">
+        <label>Availability</label>
+        <input type="text" name="availability" value="{{ saved_extras.availability }}" placeholder="Immediately available for full-time roles">
+      </div>
+      <div class="field col-span-2">
+        <label>Work Authorization</label>
+        <input type="text" name="work_auth" value="{{ saved_extras.work_auth }}" placeholder="Kenyan citizen; open to remote and hybrid arrangements">
+      </div>
+    </div>
+  </div>
+
+  <!-- Output choice -->
+  <div class="card mt-4 border-2 border-black">
+    <h3 class="font-bold text-base mb-4">What would you like to generate?</h3>
+    <div class="flex gap-4">
+      <label class="flex items-center gap-2 cursor-pointer font-normal">
+        <input type="radio" name="doc_type" value="cv"> Full CV (.docx)
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer font-normal">
+        <input type="radio" name="doc_type" value="resume"> Resume only (.docx)
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer font-normal">
+        <input type="radio" name="doc_type" value="both" checked> Both CV + Resume (.zip)
+      </label>
+    </div>
+    <p class="hint mt-3">CV = comprehensive multi-page document. Resume = concise 1–2 page version. Both = download as a ZIP.</p>
+  </div>
+
+  <div class="flex justify-between mt-6">
+    <a href="/step4/" class="btn-secondary">← Back</a>
+    <button type="submit" class="btn-primary text-lg px-10">⬇ Generate & Download</button>
+  </div>
+</form>
+
+<script>
+let eduCount = {{ saved_edu|length|default:1 }};
+function addEdu() {
+  eduCount++;
+  const container = document.getElementById('edu-container');
+  const div = document.createElement('div');
+  div.className = 'card edu-row';
+  div.innerHTML = `
+    <div class="flex justify-between items-center mb-3">
+      <span class="font-semibold text-sm">Qualification #${eduCount}</span>
+      <button type="button" class="remove-btn" onclick="this.closest('.edu-row').remove()">✕ Remove</button>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="field col-span-2"><label>Degree</label><input type="text" name="degree" placeholder="Degree title" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Institution</label><input type="text" name="institution" placeholder="Institution name" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Year</label><input type="text" name="grad_year" placeholder="2025" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Classification</label><input type="text" name="classification" placeholder="e.g. First Class Honours" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Coursework</label><input type="text" name="coursework" placeholder="Relevant subjects..." style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+    </div>`;
+  container.appendChild(div);
+}
+</script>
+{% endblock %}

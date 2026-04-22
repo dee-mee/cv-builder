@@ -1,0 +1,75 @@
+{% extends "builder/base.html" %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-1">Technical Skills</h2>
+<p class="text-gray-500 text-sm mb-6">Group your skills by category. ATS systems scan for specific keywords here.</p>
+
+<form method="post" id="skills-form">
+  {% csrf_token %}
+  <div id="skills-container">
+    {% if saved %}
+      {% for skill in saved %}
+      <div class="card skill-row">
+        <div class="flex gap-3 items-start">
+          <div class="field flex-1">
+            <label>Category</label>
+            <input type="text" name="skill_category" value="{{ skill.category }}" placeholder="e.g. DevOps & CI/CD">
+          </div>
+          <div class="field flex-[3]">
+            <label>Skills (comma-separated)</label>
+            <input type="text" name="skill_items" value="{{ skill.items }}" placeholder="Docker, GitHub Actions, Kubernetes, Terraform">
+          </div>
+          <button type="button" class="remove-btn mt-6" onclick="this.closest('.skill-row').remove()">✕ Remove</button>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card skill-row">
+        <div class="flex gap-3 items-start">
+          <div class="field flex-1">
+            <label>Category</label>
+            <input type="text" name="skill_category" placeholder="e.g. DevOps & CI/CD">
+          </div>
+          <div class="field flex-[3]">
+            <label>Skills</label>
+            <input type="text" name="skill_items" placeholder="Docker, GitHub Actions, Kubernetes">
+          </div>
+          <button type="button" class="remove-btn mt-6" onclick="this.closest('.skill-row').remove()">✕ Remove</button>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addSkill()">+ Add Skill Category</button>
+
+  <div class="mt-2 p-3 bg-gray-50 border border-gray-200 rounded text-xs text-gray-500">
+    <strong>ATS Keyword Tips for DevOps:</strong> Docker, Kubernetes, CI/CD, GitHub Actions, Terraform, Ansible, Linux, Nginx, Cloudflare, AWS, GCP, Azure, Python, Bash, PostgreSQL, MongoDB, REST API, Microservices, Git
+  </div>
+
+  <div class="flex justify-between mt-6">
+    <a href="/" class="btn-secondary">← Back</a>
+    <button type="submit" class="btn-primary">Next: Experience →</button>
+  </div>
+</form>
+
+<script>
+function addSkill() {
+  const container = document.getElementById('skills-container');
+  const div = document.createElement('div');
+  div.className = 'card skill-row';
+  div.innerHTML = `
+    <div class="flex gap-3 items-start">
+      <div class="field flex-1">
+        <label>Category</label>
+        <input type="text" name="skill_category" placeholder="e.g. Cloud & Hosting" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;">
+      </div>
+      <div class="field flex-[3]">
+        <label>Skills</label>
+        <input type="text" name="skill_items" placeholder="Cloudflare, VPS, cPanel, SSL/TLS" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;">
+      </div>
+      <button type="button" class="remove-btn mt-6" onclick="this.closest('.skill-row').remove()">✕ Remove</button>
+    </div>`;
+  container.appendChild(div);
+}
+</script>
+{% endblock %}

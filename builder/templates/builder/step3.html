@@ -1,0 +1,114 @@
+{% extends "builder/base.html" %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-1">Work Experience</h2>
+<p class="text-gray-500 text-sm mb-6">Add your jobs, most recent first. Each bullet point is a separate line.</p>
+
+<form method="post">
+  {% csrf_token %}
+  <div id="exp-container">
+    {% if saved %}
+      {% for job in saved %}
+      <div class="card exp-row">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-semibold text-sm">Job #{{ forloop.counter }}</span>
+          <button type="button" class="remove-btn" onclick="this.closest('.exp-row').remove()">✕ Remove</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="field">
+            <label>Job Title *</label>
+            <input type="text" name="job_title" value="{{ job.title }}" required placeholder="e.g. Web Developer">
+          </div>
+          <div class="field">
+            <label>Employer *</label>
+            <input type="text" name="employer" value="{{ job.employer }}" required placeholder="e.g. ADRES Group">
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <input type="text" name="job_location" value="{{ job.location }}" placeholder="Nairobi, Kenya">
+          </div>
+          <div class="field">
+            <label>Dates</label>
+            <input type="text" name="job_dates" value="{{ job.dates }}" placeholder="2024 – Present">
+          </div>
+        </div>
+        <div class="field">
+          <label>Role Description (optional intro paragraph)</label>
+          <textarea name="job_description" rows="2" placeholder="Brief overview of the role...">{{ job.description }}</textarea>
+        </div>
+        <div class="field">
+          <label>Bullet Points (one per line) *</label>
+          <textarea name="job_bullets" rows="6" placeholder="Developed and maintained client websites...&#10;Implemented Cloudflare CDN and caching...&#10;Resolved PHP plugin conflicts...">{{ job.bullets|join:"\n" }}</textarea>
+          <p class="hint">Start each line with an action verb. Include technologies and measurable impact where possible.</p>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card exp-row">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-semibold text-sm">Job #1</span>
+          <button type="button" class="remove-btn" onclick="this.closest('.exp-row').remove()">✕ Remove</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="field">
+            <label>Job Title *</label>
+            <input type="text" name="job_title" required placeholder="e.g. Web Developer">
+          </div>
+          <div class="field">
+            <label>Employer *</label>
+            <input type="text" name="employer" required placeholder="e.g. ADRES Group">
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <input type="text" name="job_location" placeholder="Nairobi, Kenya">
+          </div>
+          <div class="field">
+            <label>Dates</label>
+            <input type="text" name="job_dates" placeholder="2024 – Present">
+          </div>
+        </div>
+        <div class="field">
+          <label>Role Description (optional)</label>
+          <textarea name="job_description" rows="2" placeholder="Brief overview of the role..."></textarea>
+        </div>
+        <div class="field">
+          <label>Bullet Points (one per line)</label>
+          <textarea name="job_bullets" rows="6" placeholder="Developed and maintained client websites for international organizations...&#10;Implemented Cloudflare CDN and performance optimization..."></textarea>
+          <p class="hint">Start each line with an action verb. Include technologies and measurable results.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addJob()">+ Add Another Job</button>
+
+  <div class="flex justify-between mt-6">
+    <a href="/step2/" class="btn-secondary">← Back</a>
+    <button type="submit" class="btn-primary">Next: Projects →</button>
+  </div>
+</form>
+
+<script>
+let jobCount = {{ saved|length|default:1 }};
+function addJob() {
+  jobCount++;
+  const container = document.getElementById('exp-container');
+  const div = document.createElement('div');
+  div.className = 'card exp-row';
+  div.innerHTML = `
+    <div class="flex justify-between items-center mb-3">
+      <span class="font-semibold text-sm">Job #${jobCount}</span>
+      <button type="button" class="remove-btn" onclick="this.closest('.exp-row').remove()">✕ Remove</button>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="field"><label>Job Title</label><input type="text" name="job_title" placeholder="e.g. Software Engineer" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Employer</label><input type="text" name="employer" placeholder="Company Name" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Location</label><input type="text" name="job_location" placeholder="City, Country" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+      <div class="field"><label>Dates</label><input type="text" name="job_dates" placeholder="2022 – 2024" style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></div>
+    </div>
+    <div class="field"><label>Role Description</label><textarea name="job_description" rows="2" placeholder="Brief overview..." style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></textarea></div>
+    <div class="field"><label>Bullet Points (one per line)</label><textarea name="job_bullets" rows="5" placeholder="Action verb + task + technology/result..." style="border:1px solid #d1d5db;border-radius:4px;padding:8px 10px;width:100%;font-size:14px;"></textarea></div>`;
+  container.appendChild(div);
+}
+</script>
+{% endblock %}

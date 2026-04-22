@@ -1,0 +1,57 @@
+{% extends "builder/base.html" %}
+{% with steps="1,Personal|2,Skills|3,Experience|4,Projects|5,Education" %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-1">Personal Information</h2>
+<p class="text-gray-500 text-sm mb-6">Your name, contact details, and professional summary.</p>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="card">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="field col-span-2">
+        <label>Full Name *</label>
+        <input type="text" name="full_name" value="{{ saved.full_name }}" required placeholder="e.g. Derek Muriuki">
+      </div>
+      <div class="field col-span-2">
+        <label>Professional Title *</label>
+        <input type="text" name="title" value="{{ saved.title }}" required placeholder="e.g. Full Stack Developer | DevOps Engineer | Linux Administrator">
+      </div>
+      <div class="field">
+        <label>Location *</label>
+        <input type="text" name="location" value="{{ saved.location }}" required placeholder="e.g. Nairobi, Kenya">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" value="{{ saved.email }}" placeholder="your@email.com">
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" name="phone" value="{{ saved.phone }}" placeholder="+254 7XX XXX XXX">
+      </div>
+      <div class="field">
+        <label>Portfolio URL</label>
+        <input type="text" name="portfolio" value="{{ saved.portfolio }}" placeholder="dee-mee.github.io/portfolio-2">
+      </div>
+      <div class="field">
+        <label>GitHub</label>
+        <input type="text" name="github" value="{{ saved.github }}" placeholder="github.com/dee-mee">
+      </div>
+      <div class="field">
+        <label>LinkedIn</label>
+        <input type="text" name="linkedin" value="{{ saved.linkedin }}" placeholder="linkedin.com/in/yourprofile">
+      </div>
+    </div>
+    <div class="field">
+      <label>Professional Summary *</label>
+      <textarea name="summary" rows="5" required placeholder="Write 3–5 sentences highlighting your specialization, current role, key skills, and career goals. Use keywords relevant to your target role.">{{ saved.summary }}</textarea>
+      <p class="hint">Tip: Mention your tech stack, employer, years of experience, and target role keywords.</p>
+    </div>
+  </div>
+
+  <div class="flex justify-end mt-4">
+    <button type="submit" class="btn-primary">Next: Skills →</button>
+  </div>
+</form>
+{% endblock %}
+{% endwith %}

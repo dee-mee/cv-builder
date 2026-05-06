@@ -1,6 +1,6 @@
-import json
 import zipfile
 import io
+from django.utils.text import slugify
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from .generator import generate_cv, generate_resume
@@ -18,6 +18,11 @@ def _save_session_data(request, key, value):
 
 
 # ── Step 1: Personal Info
+def _safe_filename_slug(value):
+    slug = slugify(value or '').replace('-', '_')[:80].strip('_')
+    return slug or 'document'
+
+
 def step1(request):
     if request.method == 'POST':
         info = {
@@ -168,7 +173,7 @@ def generate(request):
     }
 
     doc_type = raw.get('doc_type', 'both')
-    name_slug = personal.get('full_name', 'document').lower().replace(' ', '_')
+    name_slug = _safe_filename_slug(personal.get('full_name'))
 
     if doc_type == 'cv':
         buf = generate_cv(data)
